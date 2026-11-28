@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "host_platform": "Windows",
+  "project_root": "D:\\Development\\Projects\\adaptive-dpi-android",
+  "checks": {
+    "java": {
+      "status": "PASS",
+      "path": "C:\\Program Files\\Microsoft\\jdk-21.0.12.101-hotspot\\bin\\java.EXE",
+      "version": "21.0.12.1",
+      "requirement": "JDK 17+ (проект использует toolchain 17)"
+    },
+    "git": {
+      "status": "PASS",
+      "path": "C:\\Program Files\\Git\\cmd\\git.EXE",
+      "version": "2.53.0"
+    },
+    "python": {
+      "status": "PASS",
+      "path": "D:\\Development\\Python\\adaptive-dpi\\Scripts\\python.exe",
+      "version": "3.14.3",
+      "requirement": "Python 3.10+"
+    },
+    "android_sdk": {
+      "status": "PASS",
+      "root": "<user>\\AppData\\Local\\Android\\Sdk",
+      "platforms": [
+        "android-34",
+        "android-35",
+        "android-36",
+        "android-37.0"
+      ],
+      "build_tools": [
+        "34.0.0",
+        "35.0.0",
+        "36.0.0"
+      ],
+      "ndk": [
+        "28.2.13676358 (ndk.dir)"
+      ],
+      "adb": "<user>\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+      "adb_version": "37.0.1-15733141",
+      "requirement": "platforms;android-36, build-tools;35.0.0, ndk;28.2.13676358, platform-tools"
+    },
+    "gradle_wrapper": {
+      "status": "PASS",
+      "path": "D:\\Development\\Projects\\adaptive-dpi-android\\gradlew.bat",
+      "version": "8.13"
+    },
+    "openssl": {
+      "status": "PASS",
+      "path": "C:\\Program Files\\Git\\usr\\bin\\openssl.exe",
+      "version": "3.5.5"
+    },
+    "cc": {
+      "status": "MISSING",
+      "path": null,
+      "version": null
+    },
+    "make": {
+      "status": "MISSING",
+      "path": null,
+      "version": null
+    },
+    "cmake": {
+      "status": "MISSING",
+      "path": null,
+      "version": null
+    },
+    "ninja": {
+      "status": "MISSING",
+      "path": null,
+      "version": null
+    },
+    "tcpdump": {
+      "status": "MISSING",
+      "path": null,
+      "version": null
+    },
+    "tshark": {
+      "status": "MISSING",
+      "path": null,
+      "version": null
+    },
+    "iperf3": {
+      "status": "MISSING",
+      "path": null,
+      "version": null
+    }
+  },
+  "missing_recommended": [
+    "cc",
+    "make",
+    "cmake",
+    "ninja",
+    "tcpdump",
+    "tshark",
+    "iperf3"
+  ],
+  "required_ready": true
+}

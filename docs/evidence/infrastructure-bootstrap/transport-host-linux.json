@@ -1,0 +1,43 @@
+{
+  "platform": "Linux",
+  "data_scope": "synthetic_loopback",
+  "capture": {
+    "status": "not_measured",
+    "pcap": null
+  },
+  "tcp": [
+    {
+      "connections": 8,
+      "exact_echoes": 8,
+      "bytes_each_direction": 65536,
+      "total_ms": 7.268,
+      "max_exchange_ms": 2.681
+    },
+    {
+      "connections": 16,
+      "exact_echoes": 16,
+      "bytes_each_direction": 131072,
+      "total_ms": 10.607,
+      "max_exchange_ms": 5.627
+    },
+    {
+      "connections": 32,
+      "exact_echoes": 32,
+      "bytes_each_direction": 262144,
+      "total_ms": 19.971,
+      "max_exchange_ms": 7.811
+    }
+  ],
+  "udp": {
+    "exact_echoes": 32,
+    "bytes_each_direction": 8224
+  },
+  "https": {
+    "status": 200,
+    "body_sha256": "bcbf135de08ac594779ce81b2172eec3a098851b38accfab4be1295db0da8f05"
+  },
+  "https_policy_fixture": {
+    "status": 451,
+    "body_sha256": "cb378c6b25214edd94d8fa572b8d3e9481f387f3d82227edf5173fbab59f723b"
+  }
+}

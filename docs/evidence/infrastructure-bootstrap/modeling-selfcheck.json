@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "data_scope": "synthetic",
+  "seed": 20261128,
+  "python": "3.14.3",
+  "checks": [
+    {
+      "name": "numerical_linear_algebra",
+      "ok": true,
+      "relative_residual": 3.148923615182696e-16,
+      "eigenvalues_positive": true
+    },
+    {
+      "name": "symbolic_calculus",
+      "ok": true,
+      "integral_exp_sin": "1/2",
+      "derivative_ok": true
+    },
+    {
+      "name": "statistics_and_ols",
+      "ok": true,
+      "sample_mean": 5.008028279696468,
+      "ttest_pvalue": 0.854825640274473,
+      "ols_coefficients": [
+        1.500832990776971,
+        -1.9990139391985002,
+        0.5001789444271321
+      ],
+      "ols_r_squared": 0.9985201801596403
+    },
+    {
+      "name": "dataframe_csv_plot",
+      "ok": true,
+      "csv_rows": 120,
+      "csv_roundtrip_ok": true,
+      "plot_bytes": 15308,
+      "group_means": {
+        "baseline": 118.96038797049201,
+        "disorder": 104.87975501156674,
+        "split": 95.235173617594
+      }
+    }
+  ],
+  "all_ok": true
+}

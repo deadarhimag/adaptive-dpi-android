@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "data_scope": "synthetic_loopback",
+  "environment": "Ubuntu 24.04 VM, kernel 6.8.0-147-generic",
+  "tcp": {
+    "duration_s": 5.000843,
+    "sent_mbit_s": 22302.2,
+    "received_mbit_s": 22302.2,
+    "retransmits": 95
+  },
+  "udp": {
+    "duration_s": 3.000679,
+    "mbit_s": 100.0,
+    "jitter_ms": 0.01436347795188802,
+    "lost_percent": 0,
+    "packets": 1145
+  }
+}
