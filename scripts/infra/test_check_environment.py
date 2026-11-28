@@ -127,7 +127,8 @@ def java_env(tmp_path, monkeypatch, versions, javac_ok=True):
         paths.append(str(java))
         mapping[os.path.normcase(str(java))] = ok(f'openjdk version "{version}"')
         javac = bindir / ("javac.exe" if sys.platform == "win32" else "javac")
-        if javac_ok:
+        ok_i = javac_ok[index] if isinstance(javac_ok, list) else javac_ok
+        if ok_i:
             javac.write_text("", encoding="utf-8")
             mapping[os.path.normcase(str(javac))] = ok(f"javac {version}")
     monkeypatch.setattr(ce, "java_candidates", lambda: paths)
@@ -156,6 +157,15 @@ def test_java_missing_javac_is_fail(tmp_path, monkeypatch):
     java_env(tmp_path, monkeypatch, ["21.0.12.1", "17.0.21.1"], javac_ok=False)
     result = ce.check_java()
     assert result["status"] == "FAIL" and "javac" in result["reason"]
+
+
+def test_java_jre17_then_jdk17_pass(tmp_path, monkeypatch):
+    """INFRA-002.1: JRE 17 первым кандидатом не блокирует поиск полноценного JDK 17."""
+    java_env(tmp_path, monkeypatch, ["17.0.21.1", "17.0.21.1"], javac_ok=[False, True])
+    result = ce.check_java()
+    assert result["status"] == "PASS", result
+    assert result["toolchain17"]["javac_ok"]
+    assert Path(result["toolchain17"]["path"]).parent.parent.name == "jdk1"
 
 
 def test_java_broken_daemon_is_fail(tmp_path, monkeypatch):

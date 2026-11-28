@@ -121,3 +121,101 @@ def test_runner_never_targets_physical(monkeypatch):
     rc = runner.main(["--install-only"])
     assert rc == 2
     assert not selected
+
+
+FILTER = "org.adaptivedpi.android.BuildAndDiagnosticsUiTest"
+
+
+def setup_runner(tmp_path, monkeypatch, with_apk=True, filter_rc=0, filter_out=FILTER,
+                 gradle_rc=0, xml_failures=0, instrument_out="OK (1 test)"):
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
+    if with_apk:
+        for rel in ("app/build/outputs/apk/debug/app-debug.apk",
+                    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"):
+            p = tmp_path / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b"PK\x03\x04stub")
+    monkeypatch.setattr(runner.avd_guard, "resolve_target", lambda adb, requested=None: EMU)
+    calls = []
+
+    def fake_run(cmd, **kw):
+        calls.append((list(cmd), kw))
+
+        class R:
+            returncode = 0
+            stdout = ""
+            stderr = ""
+        r = R()
+        if "--filter" in cmd:
+            r.returncode = filter_rc
+            r.stdout = filter_out
+        elif "am" in cmd and "instrument" in cmd:
+            r.stdout = instrument_out
+        elif any("connectedDebugAndroidTest" in str(c) for c in cmd):
+            r.returncode = gradle_rc
+            res = tmp_path / "app/build/outputs/androidTest-results/connected/debug"
+            res.mkdir(parents=True, exist_ok=True)
+            (res / "TEST-x.xml").write_text(
+                f'<testsuite tests="1" failures="{xml_failures}" errors="0"></testsuite>',
+                encoding="utf-8")
+        return r
+    monkeypatch.setattr(runner.subprocess, "run", fake_run)
+    return calls
+
+
+def _installs(calls):
+    return [c for c, kw in calls if "install" in c]
+
+
+def test_runner_no_mode_no_install(tmp_path, monkeypatch):
+    calls = setup_runner(tmp_path, monkeypatch)
+    assert runner.main([]) == 2
+    assert not _installs(calls)
+
+
+def test_runner_two_modes_no_install(tmp_path, monkeypatch):
+    calls = setup_runner(tmp_path, monkeypatch)
+    assert runner.main(["--install-only", "--connected"]) == 2
+    assert not _installs(calls)
+
+
+def test_runner_missing_apk_no_install(tmp_path, monkeypatch):
+    calls = setup_runner(tmp_path, monkeypatch, with_apk=False)
+    assert runner.main(["--install-only"]) == 2
+    assert not _installs(calls)
+
+
+def test_runner_filter_failure_aborts_before_install(tmp_path, monkeypatch):
+    calls = setup_runner(tmp_path, monkeypatch, filter_rc=1)
+    assert runner.main(["--connected"]) == 2
+    assert not _installs(calls)
+
+
+def test_runner_filter_empty_aborts_before_install(tmp_path, monkeypatch):
+    calls = setup_runner(tmp_path, monkeypatch, filter_out="")
+    assert runner.main(["--connected"]) == 2
+    assert not _installs(calls)
+
+
+def test_runner_connected_checks_xml_not_just_rc(tmp_path, monkeypatch):
+    setup_runner(tmp_path, monkeypatch, gradle_rc=0, xml_failures=1)
+    assert runner.main(["--connected"]) == 1
+
+
+def test_runner_connected_success(tmp_path, monkeypatch):
+    setup_runner(tmp_path, monkeypatch, gradle_rc=0, xml_failures=0)
+    assert runner.main(["--connected"]) == 0
+
+
+def test_runner_instrument_checks_output(tmp_path, monkeypatch):
+    setup_runner(tmp_path, monkeypatch, instrument_out="Error in someTest\nINSTRUMENTATION_CODE: -1")
+    assert runner.main(["--instrument", "org.adaptivedpi.android.X"]) == 1
+
+
+def test_runner_android_serial_on_all_paths(tmp_path, monkeypatch):
+    calls = setup_runner(tmp_path, monkeypatch)
+    assert runner.main(["--install-only"]) == 0
+    for cmd, kw in calls:
+        if "install" in cmd:
+            assert kw.get("env", {}).get("ANDROID_SERIAL") == EMU
+            assert cmd[cmd.index("-s") + 1] == EMU

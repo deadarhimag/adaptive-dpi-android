@@ -159,6 +159,7 @@ def check_java():
     candidates = java_candidates()
     examined = []
     toolchain17 = None
+    saw_jre17 = False
     for candidate in candidates:
         if not Path(candidate).is_file():
             continue
@@ -172,9 +173,13 @@ def check_java():
             jres = (run([str(javac), "-version"]) if javac.is_file()
                     else {"rc": None, "out": "", "error": "not_found"})
             jver = first_version(jres["out"], r"javac ([\d.]+)") if jres["rc"] == 0 else None
-            toolchain17 = {"path": candidate, "version": version, "javac": str(javac),
-                           "javac_version": jver,
-                           "javac_ok": jres["rc"] == 0 and version_major(jver) == 17}
+            javac_ok = jres["rc"] == 0 and version_major(jver) == 17
+            # JRE 17 без javac не блокирует поиск: продолжаем до полноценного JDK 17
+            if javac_ok:
+                toolchain17 = {"path": candidate, "version": version, "javac": str(javac),
+                               "javac_version": jver, "javac_ok": True}
+            else:
+                saw_jre17 = True
     java_home = os.environ.get("JAVA_HOME")
     daemon_path = (str(Path(java_home) / "bin" / ("java.exe" if IS_WINDOWS else "java"))
                    if java_home else find_tool("java"))
@@ -191,9 +196,11 @@ def check_java():
                 "toolchain17": toolchain17, "examined": examined,
                 "reason": "JAVA_HOME/PATH java старше 17 (AGP требует >=17)"}
     if toolchain17 is None:
+        reason = ("JDK 17 toolchain неполный: javac 17 отсутствует или не запускается"
+                  if saw_jre17 else
+                  "JDK 17 toolchain не найден (JAVA_HOME, PATH, installations.paths)")
         return {"status": "FAIL", "requirement": requirement, "daemon": daemon,
-                "toolchain17": None, "examined": examined,
-                "reason": "JDK 17 toolchain не найден (JAVA_HOME, PATH, installations.paths)"}
+                "toolchain17": None, "examined": examined, "reason": reason}
     if not toolchain17.get("javac_ok"):
         return {"status": "FAIL", "requirement": requirement, "daemon": daemon,
                 "toolchain17": toolchain17, "examined": examined,
