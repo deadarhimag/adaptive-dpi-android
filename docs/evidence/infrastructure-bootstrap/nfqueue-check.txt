@@ -1,0 +1,29 @@
+== 1. Состояние компонентов ==
+ii  libnetfilter-queue-dev:amd64 1.0.5-4build1    amd64        Development files for libnetfilter-queue1
+ii  libnetfilter-queue1:amd64    1.0.5-4build1    amd64        Netfilter netlink-queue library
+ii  nftables                     1.0.9-1ubuntu0.1 amd64        Program to control packet filtering rules by Netfilter project
+== 2. Модуль ядра ==
+modprobe nfnetlink_queue: OK
+nfnetlink_queue        32768  0
+nfnetlink              20480  4 nfnetlink_queue,nf_tables
+== 3. Исходный FAIL и его причина ==
+Исходный результат (logs/vm-lab/summary.txt): FAIL nftables-install (rc=100).
+Причина: python3-nfqueue отсутствует в репозиториях Ubuntu 24.04 (Unable to locate package);
+сам nftables уже присутствовал в образе. Исправление: libnetfilter-queue-dev + pip NetfilterQueue.
+-- повторный запуск установки nftables (ожидается rc=0, уже установлен):
+nftables reinstall rc=0
+== 4. venv + NetfilterQueue ==
+NetfilterQueue import: OK
+== 5. Очередь и взаимодействие в изолированном netns ==
+-- правила nft в netns:
+table ip nfqtest {
+	chain out {
+		type filter hook output priority filter; policy accept;
+		udp dport 39099 queue to 0
+	}
+}
+NFQUEUE: пакетов через очередь: 1 | verdict accept: OK | unbind: OK
+queue interaction rc=0
+== 6. Очистка ==
+cleanup: netns nfqcheck удалён (список выше должен быть пуст)
+== ИТОГ: queue_rc=0 ==

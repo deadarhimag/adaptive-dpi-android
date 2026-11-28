@@ -38,6 +38,7 @@ val buildNumber = if (ciRun != null) {
 android {
     namespace = "org.adaptivedpi.android"
     compileSdk = libs.versions.android.compile.get().toInt()
+    ndkVersion = "28.2.13676358"
 
     defaultConfig {
         applicationId = "org.adaptivedpi.android"

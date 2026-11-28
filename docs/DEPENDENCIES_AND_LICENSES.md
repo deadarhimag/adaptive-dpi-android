@@ -38,6 +38,23 @@
 
 Отвергнуто: scapy (GPLv2 - `LICENSE`) для стенда - разбор пакетов пишется своим кодом; библиотеки DoH и HTTP-клиенты - [ARCHITECTURE.md](ARCHITECTURE.md), Т2.
 
+## Инструменты исследовательского окружения
+
+Библиотеки изолированного Python-окружения для моделирования и обработки результатов ([scripts/infra/requirements-modeling.txt](../scripts/infra/requirements-modeling.txt)). Область — только исследовательская среда агентов; в APK, тесты приложения и CI не входят. Лицензии проверены 28 ноября 2026 года по метаданным установленных пакетов (`License`/`License-Expression`/классификаторы в `*.dist-info/METADATA`).
+
+| Библиотека | Версия | Лицензия по метаданным |
+| --- | --- | --- |
+| numpy | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
+| scipy | 1.18.1 | BSD |
+| pandas | 3.1.1 | BSD-3-Clause |
+| matplotlib | 3.11.2 | Python Software Foundation License |
+| sympy | 1.14.0 | BSD |
+| pytest | 9.2.0 | MIT |
+| jupyter | 1.1.1 | BSD |
+| statsmodels | 0.15.0 | BSD-3-Clause |
+
+Все компоненты совместимы с MIT проекта; распространение не требуется (инструменты среды, не поставка). Состав среды и проверенные конфигурации — [DEVELOPMENT_ENVIRONMENT.md](DEVELOPMENT_ENVIRONMENT.md).
+
 ## Вложенные компоненты hev-socks5-tunnel
 
 Список получен из [Git-подмодулей](https://github.com/heiher/hev-socks5-tunnel/blob/fc3f90040b8d4b537341c96538669a9b2e35d514/.gitmodules), зафиксированных в дереве указанной ревизии. Для четырёх подмодулей проверены корневые тексты лицензий.

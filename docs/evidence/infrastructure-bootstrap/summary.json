@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "task": "infrastructure-bootstrap",
+  "date": "2026-11-28",
+  "base_sha": "1f2613742aab2abab850d4e297485d2f0397923e",
+  "branch": "qwen/infrastructure-bootstrap",
+  "app_code_changed": false,
+  "data_scope": "synthetic_only",
+  "environments": {
+    "windows_host": {
+      "os": "Windows 10 Pro 19045 x64",
+      "cpu": "AMD Ryzen 7 5800X 8c/16t",
+      "ram_gb": 32
+    },
+    "linux_vm": {
+      "hypervisor": "VirtualBox 7.2.4",
+      "os": "Ubuntu 24.04",
+      "kernel": "6.8.0-147-generic",
+      "vcpu": 4,
+      "ram_gb": 8,
+      "disk_gb": 40
+    },
+    "device": {
+      "model": "Pixel 7 (panther)",
+      "android": "17",
+      "api": 37,
+      "kernel": "6.1.162-android14-11-g9dd05ae3a1de-ab16261587",
+      "connection": "ADB over Wi-Fi",
+      "perfetto": "/system/bin/perfetto"
+    }
+  },
+  "tool_versions": {
+    "git": "2.53.0.windows.2",
+    "gh": "2.106.0",
+    "jdk_toolchain": "Temurin 17.0.21.1+2",
+    "jdk_system": "Microsoft OpenJDK 21.0.12.1",
+    "gradle_wrapper": "8.13",
+    "agp": "8.13.2",
+    "sdk_platform_tools": "37.0.1",
+    "sdk_cmdline_tools": "16111833",
+    "ndk": "28.2.13676358",
+    "emulator": "37.1.11",
+    "python_host": "3.14.3",
+    "python_vm": "3.12.3",
+    "openssl_git": "3.5.5",
+    "openssl_vm": "3.0.13",
+    "perfetto_trace_processor": "v59.1",
+    "gcc_vm": "13.3.0",
+    "cmake_vm": "3.28.3",
+    "ninja_vm": "1.11.1",
+    "tcpdump_vm": "4.99.4",
+    "tshark_vm": "4.2.2",
+    "iperf3_vm": "3.16",
+    "iproute2_vm": "6.1.0",
+    "nftables_vm": "1.0.9",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "sympy": "1.14.0",
+    "pytest": "9.2.0",
+    "jupyter": "1.1.1",
+    "statsmodels": "0.15.0"
+  },
+  "checks": [
+    {
+      "id": "INFRA-JVM-01",
+      "check": "gradlew testDebugUnitTest :engine:test",
+      "env": "windows",
+      "status": "PASS",
+      "details": {
+        "tests": 187,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_files": 22
+      }
+    },
+    {
+      "id": "INFRA-LINT-01",
+      "check": "lintDebug + lintRelease",
+      "env": "windows",
+      "status": "PASS"
+    },
+    {
+      "id": "INFRA-APK-01",
+      "check": "assembleDebug/AndroidTest/Release",
+      "env": "windows",
+      "status": "PASS",
+      "apk_sha256": {
+        "app-debug.apk": "0a517600219391964052f89187e426c3a59d8e828ec0c1297eaa20e50a6a119d",
+        "app-debug-androidTest.apk": "60a32e85ae0501e2195ea3405f1b6e69ff8e24593af99a490c108568c1db7dcd",
+        "app-release-unsigned.apk": "fc1ca14f2e86736d0d7fbf1207ba8003797c76cef58cdadd255cd3ee5b4d13dc"
+      },
+      "native_libs": [
+        "lib/arm64-v8a/libadaptive-hev.so",
+        "lib/x86_64/libadaptive-hev.so"
+      ]
+    },
+    {
+      "id": "INFRA-DEX-01",
+      "check": "verify-test-apk-dex.py (3 APK)",
+      "env": "windows",
+      "status": "PASS"
+    },
+    {
+      "id": "INFRA-HOSTLAB-WIN",
+      "check": "transport-host-lab.py",
+      "env": "windows",
+      "status": "PASS",
+      "evidence": "transport-host-windows.json"
+    },
+    {
+      "id": "INFRA-HOSTLAB-LINUX",
+      "check": "transport-host-lab.py",
+      "env": "linux_vm",
+      "status": "PASS",
+      "evidence": "transport-host-linux.json"
+    },
+    {
+      "id": "INFRA-KERNEL-OPS",
+      "check": "kernel-ops-pcap.py (sudo, lo)",
+      "env": "linux_vm",
+      "status": "PASS",
+      "evidence": "kernel-ops-pcap.txt"
+    },
+    {
+      "id": "INFRA-RECOVERY-HOST",
+      "check": "test-vpn-process-recovery-host.py",
+      "env": "linux_vm",
+      "status": "PASS",
+      "details": {
+        "tests": 17,
+        "result": "OK"
+      },
+      "evidence": "vpn-recovery-host.txt"
+    },
+    {
+      "id": "INFRA-RECOVERY-HOST-WIN",
+      "check": "test-vpn-process-recovery-host.py",
+      "env": "windows",
+      "status": "BLOCKED",
+      "reason": "требуется POSIX bash; ограничение среды, не дефект проекта"
+    },
+    {
+      "id": "INFRA-SANITIZERS",
+      "check": "cc -fsanitize=address,undefined kernel-ops-host.c",
+      "env": "linux_vm",
+      "status": "PASS"
+    },
+    {
+      "id": "INFRA-MODELING",
+      "check": "modeling-selfcheck.py + pytest",
+      "env": "windows",
+      "status": "PASS",
+      "details": {
+        "checks": "4/4",
+        "pytest": "4 passed"
+      },
+      "evidence": "modeling-selfcheck.json"
+    },
+    {
+      "id": "INFRA-IPERF3",
+      "check": "iperf3 TCP/UDP loopback",
+      "env": "linux_vm",
+      "status": "PASS",
+      "evidence": "iperf3-summary.json"
+    },
+    {
+      "id": "INFRA-PCAP",
+      "check": "tcpdump capture + tshark analysis (synthetic)",
+      "env": "linux_vm",
+      "status": "PASS",
+      "evidence": "synthetic-small.pcap"
+    },
+    {
+      "id": "INFRA-NETEM",
+      "check": "tc netem delay 20ms loss 1% on lo + restore",
+      "env": "linux_vm",
+      "status": "PASS",
+      "details": {
+        "rtt_netem_ms": 40.577,
+        "rtt_baseline_ms": 0.029,
+        "restored": true
+      }
+    },
+    {
+      "id": "INFRA-NETNS",
+      "check": "netns + veth + nftables readiness",
+      "env": "linux_vm",
+      "status": "PASS",
+      "details": {
+        "subnet": "192.0.2.0/24 (TEST-NET-1)",
+        "cleanup": true
+      }
+    },
+    {
+      "id": "INFRA-NFQUEUE",
+      "check": "libnetfilter-queue-dev + NetfilterQueue build/import",
+      "env": "linux_vm",
+      "status": "PASS"
+    },
+    {
+      "id": "INFRA-ADB",
+      "check": "adb connect Wi-Fi Pixel 7 + device info",
+      "env": "windows",
+      "status": "PASS",
+      "details": {
+        "tests_on_device": "NOT RUN (нет допуска)"
+      }
+    },
+    {
+      "id": "INFRA-AVD",
+      "check": "локальный AVD API 34",
+      "env": "windows",
+      "status": "BLOCKED",
+      "reason": "гипервизор не активен; WHPX/AEHD требуют admin-операций (отклонены); покрыто CI"
+    },
+    {
+      "id": "INFRA-WIRESHARK-WIN",
+      "check": "Wireshark/Npcap на Windows",
+      "env": "windows",
+      "status": "NOT RUN",
+      "reason": "установка требует admin (отклонён); анализ PCAP выполняется tshark в Linux-среде"
+    },
+    {
+      "id": "INFRA-DEVICE-TESTS",
+      "check": "сценарии приложения на Pixel 7",
+      "env": "device",
+      "status": "NOT RUN",
+      "reason": "требуют допуска и отдельного разрешения по QUALITY_GATES.md"
+    }
+  ],
+  "limitations": [
+    "Локальный AVD до включения гипервизора; Android-проверки уровня AVD — в CI.",
+    "Брандмауэр Windows для стенда Pixel 7 (TCP/UDP 39052, UDP 39053) — действие пользователя при первом запуске.",
+    "Специализированный DPI-стенд — после утверждения архитектуры транспортов (1C); предпосылки проверены."
+  ]
+}

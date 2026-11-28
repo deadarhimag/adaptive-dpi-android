@@ -1,0 +1,5 @@
+���� ����������: True
+������ ����� PATH: <user>\AppData\Local\Temp\tmpixa9dmmx\brokentool.BAT
+�������� ��� ����������: 1
+check_simple status: PASS
+������ ����������Ĩ�: True

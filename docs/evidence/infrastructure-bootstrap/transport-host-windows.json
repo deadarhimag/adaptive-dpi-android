@@ -1,0 +1,43 @@
+{
+  "platform": "Windows",
+  "data_scope": "synthetic_loopback",
+  "capture": {
+    "status": "not_measured",
+    "pcap": null
+  },
+  "tcp": [
+    {
+      "connections": 8,
+      "exact_echoes": 8,
+      "bytes_each_direction": 65536,
+      "total_ms": 5.42,
+      "max_exchange_ms": 1.77
+    },
+    {
+      "connections": 16,
+      "exact_echoes": 16,
+      "bytes_each_direction": 131072,
+      "total_ms": 5.671,
+      "max_exchange_ms": 2.589
+    },
+    {
+      "connections": 32,
+      "exact_echoes": 32,
+      "bytes_each_direction": 262144,
+      "total_ms": 11.456,
+      "max_exchange_ms": 4.823
+    }
+  ],
+  "udp": {
+    "exact_echoes": 32,
+    "bytes_each_direction": 8224
+  },
+  "https": {
+    "status": 200,
+    "body_sha256": "bcbf135de08ac594779ce81b2172eec3a098851b38accfab4be1295db0da8f05"
+  },
+  "https_policy_fixture": {
+    "status": 451,
+    "body_sha256": "58e35f55255e8b408522f706b567e8619faad5386ba24e25bedc40eea2f60c1a"
+  }
+}
