@@ -124,6 +124,27 @@
       "check": "avd_guard + run-avd-tests negative tests",
       "status": "PASS",
       "tests": 12
+    },
+    {
+      "id": "S4-INFRA005-1",
+      "check": "runner validates modes/APK before device mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "S4-INFRA005-2",
+      "check": "filter before install; verdict by test results; ANDROID_SERIAL all paths",
+      "status": "PASS"
+    },
+    {
+      "id": "S4-INFRA002-1",
+      "check": "check_java continues to full JDK17",
+      "status": "PASS"
+    },
+    {
+      "id": "S4-TESTS",
+      "check": "full infra test suite",
+      "status": "PASS",
+      "tests": 59
     }
   ],
   "incidents": [
@@ -134,5 +155,6 @@
     "local extended AVD blocked on Windows (iptables); CI covers",
     "CI extended-step Connection reset instability on PR revisions (transport code area, separate task recommended)",
     "CI extended-step Connection reset instability (No102 included); transport code area, separate task; ndkVersion build-config change considered"
-  ]
+  ],
+  "stage4_head": "4968268e1e03e3df095fb55d36c41fa5871dd27b"
 }
