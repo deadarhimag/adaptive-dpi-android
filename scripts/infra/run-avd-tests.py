@@ -26,7 +26,10 @@ gradlew/adb вне скрипта не запрещается системно; 
 """
 
 import argparse
+import datetime
+import importlib.util
 import os
+import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -53,8 +56,9 @@ def run(cmd, **kw):
 
 
 def instrumentation_ok(text):
-    """Успех инструментации по выводу, а не по коду процесса."""
-    if "OK (" not in text:
+    """Успех инструментации по выводу: реально выполненные тесты, без кодов ошибок."""
+    match = re.search(r"OK \((\d+) tests?\)", text)
+    if not match or int(match.group(1)) < 1:
         return False
     for bad in ("INSTRUMENTATION_STATUS_CODE: -1", "INSTRUMENTATION_STATUS_CODE: -2",
                 "INSTRUMENTATION_STATUS_CODE: -3", "Error in", "FAILURES"):
@@ -63,21 +67,50 @@ def instrumentation_ok(text):
     return True
 
 
-def connected_results_ok(results_dir):
-    """Итог по XML-отчётам connected-набора: тесты есть, ошибок/падений нет."""
+def _expected_cases():
+    """Ожидаемый набор базовых тестов — из проектного валидатора (единый источник)."""
+    path = ROOT / ".github/scripts/verify-android-test-results.py"
+    spec = importlib.util.spec_from_file_location("verify_android_test_results", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    classes = {**mod.CLASSES, mod.DIAGNOSTICS_CLASS: mod.DIAGNOSTICS_METHODS}
+    return {(klass, method) for klass, methods in classes.items() for method in methods}
+
+
+def connected_results_ok(results_dir, since=None):
+    """Итог по XML: полный ожидаемый набор, без ошибок/пропусков, реально выполненные,
+    принадлежащие текущему запуску (timestamp не старше since)."""
     xmls = list(Path(results_dir).rglob("TEST-*.xml"))
     if not xmls:
         return False
-    tests = failures = errors = 0
+    cases = set()
     for path in xmls:
         try:
-            suite = ET.parse(path).getroot()
+            root = ET.parse(path).getroot()
         except ET.ParseError:
             return False
-        tests += int(suite.get("tests", 0))
-        failures += int(suite.get("failures", 0))
-        errors += int(suite.get("errors", 0))
-    return tests > 0 and failures == 0 and errors == 0
+        for suite in root.iter("testsuite"):
+            if any(int(suite.get(key, "0")) for key in ("failures", "errors", "skipped")):
+                return False
+            if since is not None:
+                stamp = suite.get("timestamp")
+                if not stamp:
+                    return False
+                try:
+                    moment = datetime.datetime.fromisoformat(stamp)
+                except ValueError:
+                    return False
+                if moment < since - datetime.timedelta(seconds=5):
+                    return False
+        for case in root.iter("testcase"):
+            key = (case.get("classname"), case.get("name"))
+            if key in cases or any(case.find(tag) is not None
+                                   for tag in ("failure", "error", "skipped")):
+                return False
+            cases.add(key)
+    if not cases:
+        return False
+    return cases == _expected_cases()
 
 
 def main(argv=None):
@@ -160,9 +193,10 @@ def main(argv=None):
         gradle.append(f"-Pandroid.testInstrumentationRunnerArguments.transportCertificate={args.transport_cert}")
     if args.fixture_required:
         gradle.append("-Pandroid.testInstrumentationRunnerArguments.requireTransportFixture=true")
+    since = datetime.datetime.now()
     result = run(gradle, env=env, cwd=str(ROOT))
     results_dir = ROOT / "app/build/outputs/androidTest-results/connected"
-    if result.returncode != 0 or not connected_results_ok(results_dir):
+    if result.returncode != 0 or not connected_results_ok(results_dir, since):
         print("ОТКАЗ: connected-набор не подтверждён как успешный по XML-отчётам",
               file=sys.stderr)
         return 1

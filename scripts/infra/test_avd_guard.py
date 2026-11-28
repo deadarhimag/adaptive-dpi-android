@@ -6,6 +6,7 @@
 """
 
 import importlib.util
+import datetime
 from pathlib import Path
 
 import pytest
@@ -127,8 +128,13 @@ FILTER = "org.adaptivedpi.android.BuildAndDiagnosticsUiTest"
 
 
 def setup_runner(tmp_path, monkeypatch, with_apk=True, filter_rc=0, filter_out=FILTER,
-                 gradle_rc=0, xml_failures=0, instrument_out="OK (1 test)"):
+                 gradle_rc=0, xml_failures=0, xml_skipped=0, xml_stale=False,
+                 xml_partial=False, instrument_out="OK (1 test)"):
     monkeypatch.setattr(runner, "ROOT", tmp_path)
+    validator_src = Path(__file__).resolve().parents[2] / ".github/scripts/verify-android-test-results.py"
+    validator_dst = tmp_path / ".github/scripts/verify-android-test-results.py"
+    validator_dst.parent.mkdir(parents=True, exist_ok=True)
+    validator_dst.write_text(validator_src.read_text(encoding="utf-8"), encoding="utf-8")
     if with_apk:
         for rel in ("app/build/outputs/apk/debug/app-debug.apk",
                     "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"):
@@ -155,9 +161,17 @@ def setup_runner(tmp_path, monkeypatch, with_apk=True, filter_rc=0, filter_out=F
             r.returncode = gradle_rc
             res = tmp_path / "app/build/outputs/androidTest-results/connected/debug"
             res.mkdir(parents=True, exist_ok=True)
+            cases = sorted(runner._expected_cases())
+            if xml_partial:
+                cases = cases[:1]
+            stamp = datetime.datetime.now()
+            if xml_stale:
+                stamp -= datetime.timedelta(hours=1)
+            body = "".join(f'<testcase classname="{k}" name="{m}"/>' for k, m in cases)
             (res / "TEST-x.xml").write_text(
-                f'<testsuite tests="1" failures="{xml_failures}" errors="0"></testsuite>',
-                encoding="utf-8")
+                f'<testsuite tests="{len(cases)}" failures="{xml_failures}" errors="0" '
+                f'skipped="{xml_skipped}" timestamp="{stamp.isoformat(timespec="seconds")}">'
+                f'{body}</testsuite>', encoding="utf-8")
         return r
     monkeypatch.setattr(runner.subprocess, "run", fake_run)
     return calls
@@ -219,3 +233,49 @@ def test_runner_android_serial_on_all_paths(tmp_path, monkeypatch):
         if "install" in cmd:
             assert kw.get("env", {}).get("ANDROID_SERIAL") == EMU
             assert cmd[cmd.index("-s") + 1] == EMU
+
+
+def test_runner_connected_rejects_all_skipped(tmp_path, monkeypatch):
+    setup_runner(tmp_path, monkeypatch, xml_skipped=45)
+    assert runner.main(["--connected"]) == 1
+
+
+def test_runner_connected_rejects_partial_set(tmp_path, monkeypatch):
+    setup_runner(tmp_path, monkeypatch, xml_partial=True)
+    assert runner.main(["--connected"]) == 1
+
+
+def test_runner_connected_rejects_stale_xml(tmp_path, monkeypatch):
+    setup_runner(tmp_path, monkeypatch, xml_stale=True)
+    assert runner.main(["--connected"]) == 1
+
+
+def test_instrumentation_rejects_zero_tests():
+    assert runner.instrumentation_ok("OK (0 tests)") is False
+
+
+def test_instrumentation_accepts_real_tests():
+    assert runner.instrumentation_ok("OK (1 test)") is True
+
+
+def test_connected_results_ok_full_fresh(tmp_path):
+    res = tmp_path / "connected"
+    res.mkdir()
+    cases = sorted(runner._expected_cases())
+    body = "".join(f'<testcase classname="{k}" name="{m}"/>' for k, m in cases)
+    stamp = datetime.datetime.now().isoformat(timespec="seconds")
+    (res / "TEST-x.xml").write_text(
+        f'<testsuite tests="{len(cases)}" failures="0" errors="0" skipped="0" '
+        f'timestamp="{stamp}">{body}</testsuite>', encoding="utf-8")
+    assert runner.connected_results_ok(res, datetime.datetime.now()) is True
+
+
+def test_connected_results_ok_rejects_unrelated_single(tmp_path):
+    res = tmp_path / "connected"
+    res.mkdir()
+    stamp = datetime.datetime.now().isoformat(timespec="seconds")
+    (res / "TEST-x.xml").write_text(
+        f'<testsuite tests="1" failures="0" errors="0" skipped="0" timestamp="{stamp}">'
+        f'<testcase classname="com.other.SomeTest" name="unrelated"/></testsuite>',
+        encoding="utf-8")
+    assert runner.connected_results_ok(res, datetime.datetime.now()) is False
