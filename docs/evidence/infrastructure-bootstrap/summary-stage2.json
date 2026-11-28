@@ -145,6 +145,22 @@
       "check": "full infra test suite",
       "status": "PASS",
       "tests": 59
+    },
+    {
+      "id": "S5-VALIDATOR",
+      "check": "connected_results_ok/instrumentation_ok: completeness, no skips, freshness, real tests",
+      "status": "PASS"
+    },
+    {
+      "id": "S5-AGENTS",
+      "check": "AGENTS.md infrastructure section 66-73",
+      "status": "PASS"
+    },
+    {
+      "id": "S5-TESTS",
+      "check": "full infra test suite",
+      "status": "PASS",
+      "tests": 66
     }
   ],
   "incidents": [
@@ -156,5 +172,6 @@
     "CI extended-step Connection reset instability on PR revisions (transport code area, separate task recommended)",
     "CI extended-step Connection reset instability (No102 included); transport code area, separate task; ndkVersion build-config change considered"
   ],
-  "stage4_head": "4968268e1e03e3df095fb55d36c41fa5871dd27b"
+  "stage4_head": "4968268e1e03e3df095fb55d36c41fa5871dd27b",
+  "stage5_head": "41940c7005b6fb5d496c544d1144ced46488008e"
 }
