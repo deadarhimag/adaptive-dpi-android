@@ -28,6 +28,7 @@ import re
 import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -167,7 +168,13 @@ def check_java():
         examined.append({"path": candidate, "version": version, "rc": result["rc"],
                          "error": result["error"]})
         if major == 17 and toolchain17 is None:
-            toolchain17 = {"path": candidate, "version": version}
+            javac = Path(candidate).parent / ("javac.exe" if IS_WINDOWS else "javac")
+            jres = (run([str(javac), "-version"]) if javac.is_file()
+                    else {"rc": None, "out": "", "error": "not_found"})
+            jver = first_version(jres["out"], r"javac ([\d.]+)") if jres["rc"] == 0 else None
+            toolchain17 = {"path": candidate, "version": version, "javac": str(javac),
+                           "javac_version": jver,
+                           "javac_ok": jres["rc"] == 0 and version_major(jver) == 17}
     java_home = os.environ.get("JAVA_HOME")
     daemon_path = (str(Path(java_home) / "bin" / ("java.exe" if IS_WINDOWS else "java"))
                    if java_home else find_tool("java"))
@@ -187,6 +194,10 @@ def check_java():
         return {"status": "FAIL", "requirement": requirement, "daemon": daemon,
                 "toolchain17": None, "examined": examined,
                 "reason": "JDK 17 toolchain не найден (JAVA_HOME, PATH, installations.paths)"}
+    if not toolchain17.get("javac_ok"):
+        return {"status": "FAIL", "requirement": requirement, "daemon": daemon,
+                "toolchain17": toolchain17, "examined": examined,
+                "reason": "JDK 17 toolchain неполный: javac 17 отсутствует или не запускается"}
     return {"status": "PASS", "requirement": requirement, "daemon": daemon,
             "toolchain17": toolchain17, "examined": examined}
 
@@ -248,6 +259,15 @@ def check_sdk():
     details["platform36_jar"] = str(jar)
     if not jar.is_file():
         problems.append("platforms/android-36/android.jar отсутствует")
+    else:
+        try:
+            with zipfile.ZipFile(jar) as zf:
+                names = zf.namelist()
+                bad = zf.testzip()
+            if bad is not None or "AndroidManifest.xml" not in names:
+                problems.append("android.jar повреждён или не содержит AndroidManifest.xml")
+        except zipfile.BadZipFile:
+            problems.append("android.jar не является корректным ZIP")
 
     bt = root / "build-tools" / "35.0.0"
     exe = ".exe" if IS_WINDOWS else ""
@@ -260,6 +280,10 @@ def check_sdk():
         result = run([str(aapt2), "version"])
         if result["rc"] != 0:
             problems.append(f"aapt2 не запускается (rc={result['rc']}, {result['error']})")
+        dres = run([str(dexdump), "-h"])
+        # dexdump штатно возвращает 2 при выводе справки без файла; это подтверждает запуск
+        if dres["error"] is not None or dres["rc"] not in (0, 2):
+            problems.append(f"dexdump не запускается (rc={dres['rc']}, {dres['error']})")
 
     ndk, ndk_source = ndk_root(root)
     details["ndk"] = str(ndk) if ndk else None
@@ -293,6 +317,9 @@ def check_sdk():
             if result["rc"] != 0:
                 problems.append(f"NDK clang не запускается (rc={result['rc']})")
             details["ndk_clang_version"] = first_version(result["out"], r"clang version ([\d.]+)")
+            sres = run([str(strip_bin), "--version"])
+            if sres["rc"] != 0:
+                problems.append(f"NDK llvm-strip не запускается (rc={sres['rc']})")
 
     adb = find_tool("adb", [str(root / "platform-tools")])
     details["adb"] = adb
@@ -319,8 +346,17 @@ def check_gradle_wrapper(deep=False):
     version = None
     if not wrapper.is_file():
         problems.append("gradlew отсутствует")
-    if not jar.is_file() or jar.read_bytes()[:2] != b"PK":
-        problems.append("gradle-wrapper.jar отсутствует или повреждён")
+    if not jar.is_file():
+        problems.append("gradle-wrapper.jar отсутствует")
+    else:
+        try:
+            with zipfile.ZipFile(jar) as zf:
+                names = zf.namelist()
+                bad = zf.testzip()
+            if bad is not None or "org/gradle/wrapper/GradleWrapperMain.class" not in names:
+                problems.append("gradle-wrapper.jar повреждён или не содержит GradleWrapperMain")
+        except zipfile.BadZipFile:
+            problems.append("gradle-wrapper.jar не является корректным ZIP")
     if not props.is_file():
         problems.append("gradle-wrapper.properties отсутствует")
     else:
@@ -337,9 +373,11 @@ def check_gradle_wrapper(deep=False):
             version = first_version(result["out"], r"Gradle ([\d.]+)") or version
     if problems:
         return {"status": "FAIL", "path": str(wrapper), "version": version,
+                "structural": "fail", "functional": "not_run",
                 "reason": "; ".join(problems)}
-    return {"status": "PASS", "path": str(wrapper), "version": version,
-            "deep_run": deep}
+    return {"status": "PASS" if deep else "STRUCTURAL_ONLY", "path": str(wrapper),
+            "version": version, "structural": "pass",
+            "functional": "pass" if deep else "not_run", "deep_run": deep}
 
 
 def check_modeling():
@@ -403,8 +441,10 @@ def build_report(profile="auto", strict=False, deep=False):
 
     failed = [name for name, check in checks.items() if check["status"] == "FAIL"]
     missing_recommended = [name for name, check in checks.items() if check["status"] == "MISSING"]
+    functional_not_verified = [name for name, check in checks.items()
+                               if check["status"] == "STRUCTURAL_ONLY"]
     required_ready = not failed
-    exit_code = 1 if failed or (strict and missing_recommended) else 0
+    exit_code = 1 if failed or (strict and (missing_recommended or functional_not_verified)) else 0
     return {
         "schema": 2,
         "profile": profile,
@@ -414,6 +454,7 @@ def build_report(profile="auto", strict=False, deep=False):
         "checks": checks,
         "failed": failed,
         "missing_recommended": missing_recommended,
+        "functional_not_verified": functional_not_verified,
         "required_ready": required_ready,
         "exit_code": exit_code,
     }
@@ -442,6 +483,9 @@ def main(argv=None):
           "да" if report["required_ready"] else "нет")
     if report["missing_recommended"]:
         print("Рекомендуемые отсутствуют:", ", ".join(report["missing_recommended"]))
+    if report["functional_not_verified"]:
+        print("Только структурная проверка (функциональная не выполнялась):",
+              ", ".join(report["functional_not_verified"]), "| используйте --deep")
     return report["exit_code"]
 
 

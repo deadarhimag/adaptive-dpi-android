@@ -1,13 +1,15 @@
 """Тесты проверки среды scripts/infra/check-environment.py (INFRA-002).
 
 Не зависят от фактического набора инструментов компьютера: временные каталоги,
-подставные исполняемые файлы и подмена внешних процессов. Запуск:
-python -m pytest scripts/infra/test_check_environment.py -q
+подставные исполняемые файлы и подмена внешних процессов. ZIP-фикстуры — корректные
+архивы; негативные сценарии используют повреждённые архивы с префиксом PK.
+Запуск: python -m pytest scripts/infra/test_check_environment.py -q
 """
 
 import importlib.util
 import os
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -28,6 +30,14 @@ def make_exe(directory, name, exit_code=0, output="tool version 1.2.3"):
         path = directory / name
         path.write_text(f"#!/bin/sh\necho '{output}'\nexit {exit_code}\n", encoding="utf-8")
         path.chmod(0o755)
+    return path
+
+
+def make_zip(path, names):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, "w") as zf:
+        for name in names:
+            zf.writestr(name, b"stub")
     return path
 
 
@@ -105,8 +115,8 @@ def test_version_major_parsing():
     assert ce.version_major("мусор") is None
 
 
-def java_env(tmp_path, monkeypatch, versions):
-    """Подставляет кандидатов java с заданными версиями; JAVA_HOME — первый JDK."""
+def java_env(tmp_path, monkeypatch, versions, javac_ok=True):
+    """Подставляет кандидатов java/javac с заданными версиями; JAVA_HOME — первый JDK."""
     paths = []
     mapping = {}
     for index, version in enumerate(versions):
@@ -116,6 +126,10 @@ def java_env(tmp_path, monkeypatch, versions):
         java.write_text("", encoding="utf-8")
         paths.append(str(java))
         mapping[os.path.normcase(str(java))] = ok(f'openjdk version "{version}"')
+        javac = bindir / ("javac.exe" if sys.platform == "win32" else "javac")
+        if javac_ok:
+            javac.write_text("", encoding="utf-8")
+            mapping[os.path.normcase(str(javac))] = ok(f"javac {version}")
     monkeypatch.setattr(ce, "java_candidates", lambda: paths)
     monkeypatch.setattr(ce, "run", fake_run(mapping))
     monkeypatch.setenv("JAVA_HOME", str(tmp_path / "jdk0"))
@@ -123,17 +137,25 @@ def java_env(tmp_path, monkeypatch, versions):
 
 
 def test_java_multi_jdk_pass(tmp_path, monkeypatch):
-    """Daemon JDK 21 + отдельный JDK 17 toolchain — корректная конфигурация, не FAIL."""
+    """Daemon JDK 21 + отдельный JDK 17 toolchain (с javac) — корректная конфигурация."""
     java_env(tmp_path, monkeypatch, ["21.0.12.1", "17.0.21.1"])
     result = ce.check_java()
     assert result["status"] == "PASS"
     assert result["toolchain17"]["version"] == "17.0.21.1"
+    assert result["toolchain17"]["javac_ok"]
 
 
 def test_java_without_17_is_fail(tmp_path, monkeypatch):
     java_env(tmp_path, monkeypatch, ["21.0.12.1"])
     result = ce.check_java()
     assert result["status"] == "FAIL" and "toolchain" in result["reason"]
+
+
+def test_java_missing_javac_is_fail(tmp_path, monkeypatch):
+    """JRE 17 без javac не является полноценным JDK toolchain."""
+    java_env(tmp_path, monkeypatch, ["21.0.12.1", "17.0.21.1"], javac_ok=False)
+    result = ce.check_java()
+    assert result["status"] == "FAIL" and "javac" in result["reason"]
 
 
 def test_java_broken_daemon_is_fail(tmp_path, monkeypatch):
@@ -152,11 +174,15 @@ def test_java_old_daemon_is_fail(tmp_path, monkeypatch):
 
 
 def fake_sdk(tmp_path, monkeypatch, revision="28.2.13676358", with_jar=True,
-             with_tools=True, with_ndk=True):
+             with_tools=True, with_ndk=True, jar_corrupt=False, dexdump_rc=2, strip_rc=0):
     root = tmp_path / "sdk"
     (root / "platforms" / "android-36").mkdir(parents=True)
+    jar = root / "platforms" / "android-36" / "android.jar"
     if with_jar:
-        (root / "platforms" / "android-36" / "android.jar").write_bytes(b"PK")
+        if jar_corrupt:
+            jar.write_bytes(b"PK\x03\x04garbage-not-a-zip")
+        else:
+            make_zip(jar, ["AndroidManifest.xml", "android/app/Activity.class"])
     bt = root / "build-tools" / "35.0.0"
     bt.mkdir(parents=True)
     exe = ".exe" if sys.platform == "win32" else ""
@@ -177,9 +203,12 @@ def fake_sdk(tmp_path, monkeypatch, revision="28.2.13676358", with_jar=True,
     monkeypatch.setattr(ce, "find_tool",
                         lambda name, extra_dirs=(): str(adb) if name == "adb" else None)
     clang = ndk / "toolchains" / "llvm" / "prebuilt" / "host-x86_64" / "bin" / ("clang" + exe)
+    strip = ndk / "toolchains" / "llvm" / "prebuilt" / "host-x86_64" / "bin" / ("llvm-strip" + exe)
     monkeypatch.setattr(ce, "run", fake_run({
         os.path.normcase(str(bt / ("aapt2" + exe))): ok("Android Asset Packaging Tool (aapt) 2.19"),
+        os.path.normcase(str(bt / ("dexdump" + exe))): {"rc": dexdump_rc, "out": "usage", "error": None},
         os.path.normcase(str(clang)): ok("clang version 19.0.1"),
+        os.path.normcase(str(strip)): {"rc": strip_rc, "out": "llvm-strip", "error": None},
         os.path.normcase(str(adb)): ok("Android Debug Bridge version 1.0.41\nVersion 37.0.1-123"),
     }))
     return root
@@ -198,6 +227,25 @@ def test_sdk_dirs_without_contents_fail(tmp_path, monkeypatch):
     assert "android.jar" in result["reason"]
 
 
+def test_sdk_corrupt_android_jar_fail(tmp_path, monkeypatch):
+    """Повреждённый android.jar с префиксом PK не должен приниматься за исправный."""
+    fake_sdk(tmp_path, monkeypatch, jar_corrupt=True)
+    result = ce.check_sdk()
+    assert result["status"] == "FAIL" and "android.jar" in result["reason"]
+
+
+def test_sdk_broken_dexdump_fail(tmp_path, monkeypatch):
+    fake_sdk(tmp_path, monkeypatch, dexdump_rc=1)
+    result = ce.check_sdk()
+    assert result["status"] == "FAIL" and "dexdump" in result["reason"]
+
+
+def test_sdk_broken_strip_fail(tmp_path, monkeypatch):
+    fake_sdk(tmp_path, monkeypatch, strip_rc=1)
+    result = ce.check_sdk()
+    assert result["status"] == "FAIL" and "llvm-strip" in result["reason"]
+
+
 def test_sdk_wrong_ndk_revision_fail(tmp_path, monkeypatch):
     fake_sdk(tmp_path, monkeypatch, revision="27.0.12077973")
     result = ce.check_sdk()
@@ -214,12 +262,17 @@ def test_sdk_broken_adb_fail(tmp_path, monkeypatch):
     assert result["status"] == "FAIL" and "adb" in result["reason"]
 
 
-def fake_wrapper(tmp_path, monkeypatch, with_jar=True, with_props=True):
+def fake_wrapper(tmp_path, monkeypatch, with_jar=True, with_props=True, jar_corrupt=False):
     (tmp_path / "gradle" / "wrapper").mkdir(parents=True)
     (tmp_path / ("gradlew.bat" if sys.platform == "win32" else "gradlew")).write_text(
         "", encoding="utf-8")
+    jar = tmp_path / "gradle" / "wrapper" / "gradle-wrapper.jar"
     if with_jar:
-        (tmp_path / "gradle" / "wrapper" / "gradle-wrapper.jar").write_bytes(b"PK\x03\x04rest")
+        if jar_corrupt:
+            jar.write_bytes(b"PK\x03\x04garbage-not-a-zip")
+        else:
+            make_zip(jar, ["org/gradle/wrapper/GradleWrapperMain.class",
+                           "org/gradle/wrapper/WrapperExecutor.class"])
     if with_props:
         (tmp_path / "gradle" / "wrapper" / "gradle-wrapper.properties").write_text(
             "distributionUrl=https\\://services.gradle.org/distributions/gradle-8.13-bin.zip\n"
@@ -227,9 +280,28 @@ def fake_wrapper(tmp_path, monkeypatch, with_jar=True, with_props=True):
     monkeypatch.setattr(ce, "ROOT", tmp_path)
 
 
-def test_wrapper_ok_pass(tmp_path, monkeypatch):
+def test_wrapper_structural_only_without_deep(tmp_path, monkeypatch):
     fake_wrapper(tmp_path, monkeypatch)
-    assert ce.check_gradle_wrapper()["status"] == "PASS"
+    result = ce.check_gradle_wrapper()
+    assert result["status"] == "STRUCTURAL_ONLY"
+    assert result["functional"] == "not_run"
+
+
+def test_wrapper_deep_pass(tmp_path, monkeypatch):
+    fake_wrapper(tmp_path, monkeypatch)
+    wrapper = tmp_path / ("gradlew.bat" if sys.platform == "win32" else "gradlew")
+    monkeypatch.setattr(ce, "run", fake_run({
+        os.path.normcase(str(wrapper)): ok("Gradle 8.13")}))
+    result = ce.check_gradle_wrapper(deep=True)
+    assert result["status"] == "PASS" and result["functional"] == "pass"
+
+
+def test_wrapper_deep_broken_fail(tmp_path, monkeypatch):
+    fake_wrapper(tmp_path, monkeypatch)
+    wrapper = tmp_path / ("gradlew.bat" if sys.platform == "win32" else "gradlew")
+    monkeypatch.setattr(ce, "run", fake_run({
+        os.path.normcase(str(wrapper)): {"rc": 1, "out": "", "error": None}}))
+    assert ce.check_gradle_wrapper(deep=True)["status"] == "FAIL"
 
 
 def test_wrapper_missing_jar_fail(tmp_path, monkeypatch):
@@ -241,6 +313,12 @@ def test_wrapper_missing_jar_fail(tmp_path, monkeypatch):
 def test_wrapper_corrupt_jar_fail(tmp_path, monkeypatch):
     fake_wrapper(tmp_path, monkeypatch)
     (tmp_path / "gradle" / "wrapper" / "gradle-wrapper.jar").write_bytes(b"NOTAZIP")
+    assert ce.check_gradle_wrapper()["status"] == "FAIL"
+
+
+def test_wrapper_pk_prefix_corrupt_jar_fail(tmp_path, monkeypatch):
+    """JAR с префиксом PK, но повреждённый, не должен приниматься за исправный."""
+    fake_wrapper(tmp_path, monkeypatch, jar_corrupt=True)
     assert ce.check_gradle_wrapper()["status"] == "FAIL"
 
 
@@ -280,6 +358,19 @@ def test_strict_missing_recommended_changes_exit_code(monkeypatch):
     monkeypatch.setattr(ce, "check_git", lambda: {"status": "PASS", "version": "2.53.0"})
     assert ce.build_report("lab", strict=False)["exit_code"] == 0
     assert ce.build_report("lab", strict=True)["exit_code"] == 1
+
+
+def test_strict_structural_only_changes_exit_code(monkeypatch):
+    monkeypatch.setattr(ce, "check_python", lambda: {"status": "PASS", "version": "3.14.3"})
+    monkeypatch.setattr(ce, "check_git", lambda: {"status": "PASS", "version": "2.53.0"})
+    monkeypatch.setattr(ce, "check_java", lambda: {"status": "PASS"})
+    monkeypatch.setattr(ce, "check_sdk", lambda: {"status": "PASS"})
+    monkeypatch.setattr(ce, "check_gradle_wrapper", lambda deep=False: {
+        "status": "STRUCTURAL_ONLY", "functional": "not_run"})
+    monkeypatch.setattr(ce, "check_openssl", lambda: {"status": "PASS"})
+    monkeypatch.setattr(ce, "tool_check", lambda *a, **k: {"status": "PASS"})
+    assert ce.build_report("build", strict=False)["exit_code"] == 0
+    assert ce.build_report("build", strict=True)["exit_code"] == 1
 
 
 def test_required_fail_changes_exit_code(monkeypatch):

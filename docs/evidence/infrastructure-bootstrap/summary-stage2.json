@@ -76,16 +76,17 @@
     {
       "id": "S2-AVD-BASELINE",
       "check": "connected baseline on AVD",
-      "status": "PASS_WITH_LOCAL_TIMEOUT",
+      "status": "FAIL",
       "tests": 45,
       "failures": 1,
-      "local_timeout": "tcpUdpAndDnsTraverseTunAcrossTwoSessions (passes in CI)"
+      "local_timeout": "tcpUdpAndDnsTraverseTunAcrossTwoSessions (passes in CI)",
+      "note": "full suite FAIL 44/45; root cause of local timeout not established; test passes in CI"
     },
     {
       "id": "S2-AVD-EXTENDED",
       "check": "extended on Windows AVD",
       "status": "BLOCKED",
-      "reason": "iptables SYN blackhole unavailable on Windows; covered by CI"
+      "reason": "iptables SYN blackhole unavailable on Windows (BLOCKED); CI extended ran but failed with Connection reset"
     },
     {
       "id": "S2-WIN-CAPTURE",
@@ -109,16 +110,29 @@
       "id": "S2-CI",
       "check": "android-build CI rerun",
       "status": "FAILURE",
-      "run": "46182159774",
-      "note": "extended step instability on PR revisions documented separately"
+      "run": "46182159774 + 46185574638 (No102, e6fc22f)",
+      "note": "extended step Connection reset across PR revisions; ndkVersion changes build config though transport sources unchanged; separate task"
+    },
+    {
+      "id": "S2-INFRA002-RESIDUAL",
+      "check": "check-environment strict checks + negative tests",
+      "status": "PASS",
+      "tests": 33
+    },
+    {
+      "id": "S2-INFRA005",
+      "check": "avd_guard + run-avd-tests negative tests",
+      "status": "PASS",
+      "tests": 12
     }
   ],
   "incidents": [
     "connectedDebugAndroidTest without ANDROID_SERIAL installed APKs on physical Pixel 7 (no tests run); packages uninstalled, device state restored; ANDROID_SERIAL added to local script"
   ],
   "limitations": [
-    "local AVD baseline 44/45 (one local timeout, CI-green)",
+    "local AVD baseline FAIL 44/45 (one timeout, root cause not established; CI-green)",
     "local extended AVD blocked on Windows (iptables); CI covers",
-    "CI extended-step Connection reset instability on PR revisions (transport code area, separate task recommended)"
+    "CI extended-step Connection reset instability on PR revisions (transport code area, separate task recommended)",
+    "CI extended-step Connection reset instability (No102 included); transport code area, separate task; ndkVersion build-config change considered"
   ]
 }
