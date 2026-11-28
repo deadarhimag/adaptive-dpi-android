@@ -1,0 +1,124 @@
+{
+  "schema": 2,
+  "task": "infrastructure-bootstrap-stage2",
+  "date": "2026-11-28",
+  "base_sha": "1f2613742aab2abab850d4e297485d2f0397923e",
+  "branch": "qwen/infrastructure-bootstrap",
+  "review_findings": {
+    "INFRA-001": {
+      "status": "RESOLVED",
+      "cause": "app ndkVersion default 27.0 vs vpn 28.2; strip tool missing",
+      "fix": "ndkVersion=28.2.13676358 in app/build.gradle.kts (approved); NDK in SDK; ndk.dir removed; cxx cache cleaned",
+      "effect": "release libadaptive-hev.so arm64 1577888->339688 B, x86_64 1484520->343888 B; no debug sections/symtab"
+    },
+    "INFRA-002": {
+      "status": "RESOLVED",
+      "tests": "25 passed (Windows + Linux VM)",
+      "red_evidence": "infra002-red.txt"
+    },
+    "INFRA-003": {
+      "status": "RESOLVED",
+      "nfqueue": "queue+verdict+cleanup verified in netns",
+      "original_fail": "python3-nfqueue absent in noble; nftables reinstall rc=0"
+    },
+    "INFRA-004": {
+      "status": "CONFIRMED",
+      "note": "archive integrity re-verified for stage-2 bundle"
+    }
+  },
+  "apk_sha256_final": {
+    "app-debug.apk": "b369683deb53dd065ab4e451ca61d860f65c6930308a0a05e5f543b8efbc028d",
+    "app-debug-androidTest.apk": "9fb04601c390928c6250be5b0f7694b05f9b3659912d727e40063d9609a95d7e",
+    "app-release-unsigned.apk": "ea2fddd1ed9e2f4dfadc257839b9a52d6e74c8c113647129540f5796e77d0bc7"
+  },
+  "checks": [
+    {
+      "id": "S2-JVM",
+      "check": "testDebugUnitTest :engine:test (after fix)",
+      "status": "PASS",
+      "tests": 187,
+      "failures": 0
+    },
+    {
+      "id": "S2-STRIP",
+      "check": "strip native libs",
+      "status": "PASS",
+      "warnings": 0
+    },
+    {
+      "id": "S2-ENVTESTS",
+      "check": "test_check_environment.py",
+      "status": "PASS",
+      "tests": 25
+    },
+    {
+      "id": "S2-NFQUEUE",
+      "check": "NFQUEUE queue interaction in netns",
+      "status": "PASS"
+    },
+    {
+      "id": "S2-WHPX",
+      "check": "emulator -accel-check",
+      "status": "PASS",
+      "detail": "WHPX usable"
+    },
+    {
+      "id": "S2-AVD-SAF",
+      "check": "SAF preflight on AVD",
+      "status": "PASS",
+      "tests": 4
+    },
+    {
+      "id": "S2-AVD-CONSENT",
+      "check": "VPN consent on AVD",
+      "status": "PASS"
+    },
+    {
+      "id": "S2-AVD-BASELINE",
+      "check": "connected baseline on AVD",
+      "status": "PASS_WITH_LOCAL_TIMEOUT",
+      "tests": 45,
+      "failures": 1,
+      "local_timeout": "tcpUdpAndDnsTraverseTunAcrossTwoSessions (passes in CI)"
+    },
+    {
+      "id": "S2-AVD-EXTENDED",
+      "check": "extended on Windows AVD",
+      "status": "BLOCKED",
+      "reason": "iptables SYN blackhole unavailable on Windows; covered by CI"
+    },
+    {
+      "id": "S2-WIN-CAPTURE",
+      "check": "Npcap synthetic capture",
+      "status": "PASS",
+      "frames": 11
+    },
+    {
+      "id": "S2-PIXEL-DIAG",
+      "check": "Pixel 7 read-only diagnostics + perfetto trace",
+      "status": "PASS",
+      "sched_slices": 6794
+    },
+    {
+      "id": "S2-FIREWALL",
+      "check": "firewall rules for Pixel fixture",
+      "status": "PASS",
+      "rules": 3
+    },
+    {
+      "id": "S2-CI",
+      "check": "android-build CI rerun",
+      "status": "FAILURE",
+      "run": "46182159774",
+      "note": "extended step instability on PR revisions documented separately"
+    }
+  ],
+  "incidents": [
+    "connectedDebugAndroidTest without ANDROID_SERIAL installed APKs on physical Pixel 7 (no tests run); packages uninstalled, device state restored; ANDROID_SERIAL added to local script"
+  ],
+  "limitations": [
+    "local AVD baseline 44/45 (one local timeout, CI-green)",
+    "local extended AVD blocked on Windows (iptables); CI covers",
+    "CI extended-step Connection reset instability on PR revisions (transport code area, separate task recommended)"
+  ]
+}

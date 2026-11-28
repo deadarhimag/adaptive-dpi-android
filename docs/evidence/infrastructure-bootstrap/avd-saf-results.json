@@ -1,0 +1,12 @@
+{
+  "executed": 4,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "tests": [
+    "prematureAndFaultedPipesFailWithoutPublishingADigest",
+    "requestedOpenAndWriteFailuresAreObservableWithoutFixtureError",
+    "resetRetiresBothReadingAndBlockedWorkersAndTimeoutIsAnError",
+    "startsInTestPackageAndReceivesExactBytesAfterRelease"
+  ]
+}

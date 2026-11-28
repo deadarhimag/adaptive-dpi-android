@@ -1,0 +1,85 @@
+{
+  "schema": 2,
+  "profile": "lab",
+  "strict": false,
+  "host_platform": "Linux",
+  "project_root": "/home/qwen/adaptive-dpi-android",
+  "checks": {
+    "cc": {
+      "status": "PASS",
+      "path": "/usr/bin/cc",
+      "version": "13.3.0"
+    },
+    "make": {
+      "status": "PASS",
+      "path": "/usr/bin/make",
+      "version": "4.3"
+    },
+    "tcpdump": {
+      "status": "PASS",
+      "path": "/usr/bin/tcpdump",
+      "version": "4.99.4"
+    },
+    "tshark": {
+      "status": "PASS",
+      "path": "/usr/bin/tshark",
+      "version": "4.2.2"
+    },
+    "iperf3": {
+      "status": "PASS",
+      "path": "/usr/bin/iperf3",
+      "version": "3.16"
+    },
+    "tc": {
+      "status": "PASS",
+      "path": "/usr/sbin/tc",
+      "version": "6.1.0"
+    },
+    "python": {
+      "status": "PASS",
+      "path": "/usr/bin/python3",
+      "version": "3.12.3",
+      "requirement": "Python 3.10+",
+      "reason": null
+    },
+    "openssl": {
+      "status": "PASS",
+      "path": "/usr/bin/openssl",
+      "version": "3.0.13"
+    },
+    "git": {
+      "status": "PASS",
+      "path": "/usr/bin/git",
+      "version": "2.43.0"
+    },
+    "cmake": {
+      "status": "PASS",
+      "path": "/usr/bin/cmake",
+      "version": "3.28.3"
+    },
+    "ninja": {
+      "status": "PASS",
+      "path": "/usr/bin/ninja",
+      "version": "1.11.1"
+    },
+    "pkg-config": {
+      "status": "PASS",
+      "path": "/usr/bin/pkg-config",
+      "version": "1.8.1"
+    },
+    "nft": {
+      "status": "PASS",
+      "path": "/usr/sbin/nft",
+      "version": "1.0.9"
+    },
+    "dig": {
+      "status": "PASS",
+      "path": "/usr/bin/dig",
+      "version": "9.18.39"
+    }
+  },
+  "failed": [],
+  "missing_recommended": [],
+  "required_ready": true,
+  "exit_code": 0
+}

@@ -1,0 +1,81 @@
+{
+  "schema": 2,
+  "profile": "build",
+  "strict": false,
+  "host_platform": "Windows",
+  "project_root": "D:\\Development\\Projects\\adaptive-dpi-android",
+  "checks": {
+    "java": {
+      "status": "PASS",
+      "requirement": "Gradle daemon JDK >=17 и JDK 17 toolchain для компиляции",
+      "daemon": {
+        "path": "C:\\Program Files\\Microsoft\\jdk-21.0.12.101-hotspot\\bin\\java.exe",
+        "version": "21.0.12.1",
+        "rc": 0,
+        "error": null
+      },
+      "toolchain17": {
+        "path": "D:\\Development\\Tools\\jdk-17\\bin\\java.exe",
+        "version": "17.0.21.1"
+      },
+      "examined": [
+        {
+          "path": "C:\\Program Files\\Microsoft\\jdk-21.0.12.101-hotspot\\bin\\java.exe",
+          "version": "21.0.12.1",
+          "rc": 0,
+          "error": null
+        },
+        {
+          "path": "D:\\Development\\Tools\\jdk-17\\bin\\java.exe",
+          "version": "17.0.21.1",
+          "rc": 0,
+          "error": null
+        }
+      ]
+    },
+    "git": {
+      "status": "PASS",
+      "path": "C:\\Program Files\\Git\\cmd\\git.EXE",
+      "version": "2.53.0."
+    },
+    "python": {
+      "status": "PASS",
+      "path": "D:\\Development\\Python\\adaptive-dpi\\Scripts\\python.exe",
+      "version": "3.14.3",
+      "requirement": "Python 3.10+",
+      "reason": null
+    },
+    "android_sdk": {
+      "status": "PASS",
+      "root": "<user>\\AppData\\Local\\Android\\Sdk",
+      "platform36_jar": "<user>\\AppData\\Local\\Android\\Sdk\\platforms\\android-36\\android.jar",
+      "build_tools": "<user>\\AppData\\Local\\Android\\Sdk\\build-tools\\35.0.0",
+      "ndk": "<user>\\AppData\\Local\\Android\\Sdk\\ndk\\28.2.13676358",
+      "ndk_source": "sdk/ndk",
+      "ndk_clang_version": "19.0.1",
+      "adb": "<user>\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+      "adb_version": "37.0.1-15733141",
+      "requirement": "platforms;android-36, build-tools;35.0.0, ndk;28.2.13676358, adb"
+    },
+    "gradle_wrapper": {
+      "status": "PASS",
+      "path": "D:\\Development\\Projects\\adaptive-dpi-android\\gradlew.bat",
+      "version": "8.13",
+      "deep_run": false
+    },
+    "openssl": {
+      "status": "PASS",
+      "path": "C:\\Program Files\\Git\\usr\\bin\\openssl.exe",
+      "version": "3.5.5"
+    },
+    "gh": {
+      "status": "PASS",
+      "path": "D:\\Development\\Tools\\gh\\bin\\gh.EXE",
+      "version": "2.106.0"
+    }
+  },
+  "failed": [],
+  "missing_recommended": [],
+  "required_ready": true,
+  "exit_code": 0
+}

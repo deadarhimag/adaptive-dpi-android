@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="org.adaptivedpi.android.BuildAndDiagnosticsUiTest" tests="45" failures="1" errors="0" skipped="0" time="86.876" timestamp="2026-11-28T20:07:31" hostname="localhost">
+  <properties>
+    <property name="device" value="infra-local(AVD) - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="aboutShowsBuildNumberAndPackagedCommit" classname="org.adaptivedpi.android.BuildAndDiagnosticsUiTest" time="2.9" />
+  <testcase name="anotherVpnDialogOffersThreeIndependentActions" classname="org.adaptivedpi.android.BuildAndDiagnosticsUiTest" time="1.709" />
+  <testcase name="individualErrorUsesTheSameExportActionsAndReturnsToItsReportOnCancel" classname="org.adaptivedpi.android.BuildAndDiagnosticsUiTest" time="1.811" />
+  <testcase name="themeChoiceIsAppliedImmediatelyAndStored" classname="org.adaptivedpi.android.BuildAndDiagnosticsUiTest" time="1.995" />
+  <testcase name="diagnosticsShowsExportAndVpnHistoryWithoutScrollingPastTheStatus" classname="org.adaptivedpi.android.BuildAndDiagnosticsUiTest" time="1.901" />
+  <testcase name="transportExportOffersSaveShareAndCancelFromOneButton" classname="org.adaptivedpi.android.BuildAndDiagnosticsUiTest" time="2.617" />
+  <testcase name="configurationRestrictionOffersSettingsWithoutSwitching" classname="org.adaptivedpi.android.BuildAndDiagnosticsUiTest" time="1.105" />
+  <testcase name="bottomNavigationOpensSectionsAndKeepsSettingsSelectedInsideItsSubscreens" classname="org.adaptivedpi.android.BuildAndDiagnosticsUiTest" time="2.033" />
+  <testcase name="uiTracksTheRunningServiceAndReturnsToIdleAfterStop" classname="org.adaptivedpi.android.BuildAndDiagnosticsUiTest" time="1.607" />
+  <testcase name="recreatingTheActivityDoesNotStartVpn" classname="org.adaptivedpi.android.VpnLifecycleInstrumentedTest" time="1.185" />
+  <testcase name="immediateStopWhileStartingReleasesServiceAndAllowsNewSession" classname="org.adaptivedpi.android.VpnLifecycleInstrumentedTest" time="1.326" />
+  <testcase name="oneHundredAndroidServiceSessionsRejectDuplicateStartsAndReachIdle" classname="org.adaptivedpi.android.VpnLifecycleInstrumentedTest" time="15.119" />
+  <testcase name="androidServiceDestructionCleansUpBeforeRestart" classname="org.adaptivedpi.android.VpnLifecycleInstrumentedTest" time="3.14" />
+  <testcase name="activeSessionSurvivesRecreationAndOldNotificationCannotStopItsSuccessor" classname="org.adaptivedpi.android.VpnLifecycleInstrumentedTest" time="1.554" />
+  <testcase name="missingTargetPackageFailsStartupAndAllowsAnotherSession" classname="org.adaptivedpi.android.VpnLifecycleInstrumentedTest" time="1.532" />
+  <testcase name="tcpUdpAndDnsTraverseTunAcrossTwoSessions" classname="org.adaptivedpi.android.TunTransportInstrumentedTest" time="13.74">
+    <failure>kotlinx.coroutines.TimeoutCancellationException: Timed out waiting for 8000 ms
+at kotlinx.coroutines.TimeoutKt.TimeoutCancellationException(Timeout.kt:189)
+at kotlinx.coroutines.TimeoutCoroutine.run(Timeout.kt:157)
+at kotlinx.coroutines.EventLoopImplBase$DelayedRunnableTask.run(EventLoop.common.kt:505)
+at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+at kotlinx.coroutines.DefaultExecutor.run(DefaultExecutor.kt:105)
+at java.lang.Thread.run(Thread.java:1012)
+</failure>
+  </testcase>
+  <testcase name="protectedResourceProbeAvoidsTunAndVerifiesFixtureContent" classname="org.adaptivedpi.android.TunTransportInstrumentedTest" time="3.44" />
+  <testcase name="separatePackageUsesTcpUdpDnsAndHttpsAcrossTwoVpnSessions" classname="org.adaptivedpi.android.ApplicationTransportInstrumentedTest" time="9.9" />
+  <testcase name="everyOperationReportsOkOrErrnoOnALoopbackPair" classname="org.adaptivedpi.android.KernelCapabilitiesInstrumentedTest" time="0.581" />
+  <testcase name="recreatingAfterSafResultBeforeReadPreservesThePendingWrite" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="1.364" />
+  <testcase name="failedReadingRestoredPreparationKeepsSnapshot" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="1.153" />
+  <testcase name="restoringSafWithoutResultOffersExplicitRetry" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="0.116" />
+  <testcase name="recreatingActivityTwiceKeepsOneSafRecovery" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="1.666" />
+  <testcase name="finishingAfterSafFailureStopsRetainingTheAbandonedSnapshot" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="1.129" />
+  <testcase name="cancelSafClearsSnapshotAndAllowsAnotherSave" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="1.03" />
+  <testcase name="lateSafResultCannotWriteOrCancelWhileRetryWaits" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="0.024" />
+  <testcase name="missingCorruptAndUncreatedSnapshotsLeaveExportAvailable" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="1.515" />
+  <testcase name="queuedSafResultUsesItsRestoredSnapshotBeforeFallback" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="0.11" />
+  <testcase name="consumedSafSnapshotCannotBeClaimedAgainUntilExplicitRetry" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="0.034" />
+  <testcase name="registeredSafResultWinsOverInFlightRecovery" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="0.029" />
+  <testcase name="lateSafResultCannotWriteOrCancelANewAttempt" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="0.032" />
+  <testcase name="failingSafOpenOrWriteRetainsTheSnapshotForExplicitRetry" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="2.654" />
+  <testcase name="clearingSafRecoveryOwnerLeavesSnapshotForFreshRecovery" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="0.063" />
+  <testcase name="recreatingDuringSnapshotPreparationLaunchesSafOnceAndSavesTheSameText" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="1.529" />
+  <testcase name="pendingCombinedReportSnapshotIsAPrivateFileUntilDeleted" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="0.0" />
+  <testcase name="recreatingDuringSafWriteKeepsOneWriteAndUnblocksAnotherExport" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="1.27" />
+  <testcase name="criticalErrorPostsOneNotificationAndOpensItsDiagnosticEvent" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="1.564" />
+  <testcase name="sharesTheExactCombinedReportSnapshotAsUtf8" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="0.146" />
+  <testcase name="recentOrFutureOrphansCannotBlockExportAndActiveSnapshotsSurviveReclamation" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="0.032" />
+  <testcase name="savesAndSharesIdenticalTransportTextAndKeepsRecentAttachmentsReadable" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="0.172" />
+  <testcase name="restoringSafWithoutSnapshotUnblocksFutureExport" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="0.03" />
+  <testcase name="parallelLargeTxtAttachmentsKeepIndependentUrisNamesAndBytes" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="0.24" />
+  <testcase name="sharesOnlyAReadableDiagnosticCacheFileAndUsesTheDocumentPickerForSaving" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="0.053" />
+  <testcase name="failedSafRetryPreparationKeepsInterruptedSnapshot" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="0.997" />
+  <testcase name="restoredSafCancellationPreservesTheInterruptedWrite" classname="org.adaptivedpi.android.DiagnosticsInstrumentedTest" time="0.028" />
+</testsuite>

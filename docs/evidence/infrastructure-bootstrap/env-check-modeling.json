@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "profile": "modeling",
+  "strict": false,
+  "host_platform": "Windows",
+  "project_root": "D:\\Development\\Projects\\adaptive-dpi-android",
+  "checks": {
+    "python": {
+      "status": "PASS",
+      "path": "D:\\Development\\Python\\adaptive-dpi\\Scripts\\python.exe",
+      "version": "3.14.3",
+      "requirement": "Python 3.10+",
+      "reason": null
+    },
+    "modeling_libs": {
+      "status": "PASS",
+      "libraries": {
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "pandas": "3.1.1",
+        "matplotlib": "3.11.2",
+        "sympy": "1.14.0",
+        "pytest": "9.2.0",
+        "statsmodels": "0.15.0"
+      },
+      "jupyter": "unknown",
+      "reason": null
+    }
+  },
+  "failed": [],
+  "missing_recommended": [],
+  "required_ready": true,
+  "exit_code": 0
+}
